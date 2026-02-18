@@ -1,9 +1,20 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <IsTestProject>false</IsTestProject>
+    
+    <!-- Use the key from your nuget.config -->
+    <NexusUrl>Nexus-Custom</NexusUrl>
+    <NexusKey>4d419e7d-f8ea-3a9f-a9b6-384483780396</NexusKey>
   </PropertyGroup>
 
+  <Target Name="PushToNexus" AfterTargets="Pack">
+    <!-- Use PackageOutputPath instead of OutputPath for the .nupkg location -->
+    <Message Importance="high" Text="Pushing package $(PackageId).$(PackageVersion).nupkg to Nexus..." />
+    <Exec Command="dotnet nuget push &quot;$(PackageOutputPath)$(PackageId).$(PackageVersion).nupkg&quot; --source $(NexusUrl) --api-key $(NexusKey) --skip-duplicate" />
+  </Target>
 </Project>
